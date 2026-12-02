@@ -1,0 +1,145 @@
+name: Manage Custom Rules
+
+on:
+  workflow_dispatch:
+    inputs:
+      subscription:
+        description: Standalone subscription
+        required: true
+        type: choice
+        options: [blocklist, allowlist]
+      operation:
+        description: Add or remove local entries
+        required: true
+        type: choice
+        options: [add, remove]
+      matching:
+        description: Hostname scope or explicitly supplied DNS syntax
+        required: true
+        type: choice
+        options: [exact-host, include-subdomains, native-rules]
+      rules:
+        description: Public domains or rules only (16 KiB, 250 entries)
+        required: true
+        type: string
+      mode:
+        description: Analyze or prepare a draft pull request
+        required: true
+        type: choice
+        default: analyze
+        options: [analyze, prepare-rules-pr]
+
+  workflow_call:
+    inputs:
+      subscription:
+        required: true
+        type: string
+      operation:
+        required: true
+        type: string
+      matching:
+        required: true
+        type: string
+      rules:
+        required: true
+        type: string
+      mode:
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  analyze-and-validate:
+    if: github.repository == 'westridaz/unified-dns-update-sandbox' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    outputs:
+      changed: ${{ steps.plan.outputs.changed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: source
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: production
+          path: production-snapshot
+          persist-credentials: false
+          sparse-checkout: |
+            lists
+            attribution
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: source/package-lock.json
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: source
+      - name: Analyze local rules
+        id: plan
+        working-directory: source
+        env:
+          SUBSCRIPTION_KIND: ${{ inputs.subscription }}
+          RULE_OPERATION: ${{ inputs.operation }}
+          RULE_MATCHING: ${{ inputs.matching }}
+          RULE_INPUT: ${{ inputs.rules }}
+          RULE_MODE: ${{ inputs.mode }}
+          RULE_REPORT: ${{ runner.temp }}/custom-rules-analysis.json
+          PROPOSAL_BODY: ${{ runner.temp }}/custom-rules-pr.md
+          PRODUCTION_LISTS: ${{ github.workspace }}/production-snapshot/lists
+        run: node scripts/manage-custom-rules.js
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always() && steps.plan.outcome != 'skipped'
+        with:
+          name: custom-rules-analysis
+          path: ${{ runner.temp }}/custom-rules-analysis.json
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Validate and export the proposal
+        if: steps.plan.outputs.changed == 'true'
+        working-directory: source
+        env:
+          SUBSCRIPTION_KIND: ${{ inputs.subscription }}
+        run: |
+          git add -- "custom/$SUBSCRIPTION_KIND.txt"
+          git diff --cached --check
+          npm run validate
+          npm test
+          mkdir "$RUNNER_TEMP/rules-proposal"
+          git diff --cached --binary --full-index --no-ext-diff > "$RUNNER_TEMP/rules-proposal/proposal.patch"
+          mv "$RUNNER_TEMP/custom-rules-pr.md" "$RUNNER_TEMP/rules-proposal/pr.md"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.plan.outputs.changed == 'true'
+        with:
+          name: validated-custom-rules
+          path: ${{ runner.temp }}/rules-proposal/
+          if-no-files-found: error
+          retention-days: 7
+
+  open-draft:
+    if: github.repository == 'westridaz/unified-dns-update-sandbox' && github.ref == 'refs/heads/main' && inputs.mode == 'prepare-rules-pr' && needs.analyze-and-validate.outputs.changed == 'true'
+    needs: analyze-and-validate
+    environment: external-source-registration
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: validated-custom-rules
+          path: ${{ runner.temp }}/rules-proposal
+      - name: Open a draft custom rules pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SUBSCRIPTION_KIND: ${{ inputs.subscription }}
+        run: |
+          bash scripts/check-simple-source-review.sh current-main
+          bash scripts/open-source-registration.sh "$RUNNER_TEMP/rules-proposal" rules

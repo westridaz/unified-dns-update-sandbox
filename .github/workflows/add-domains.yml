@@ -1,0 +1,30 @@
+name: Add Domains
+
+on:
+  workflow_dispatch:
+    inputs:
+      domains:
+        description: Bare domains separated by commas or spaces
+        type: string
+        required: true
+      subscription:
+        description: Standalone subscription
+        type: choice
+        required: true
+        options: [blocklist, allowlist]
+
+permissions: {}
+
+jobs:
+  propose:
+    if: github.repository == 'westridaz/unified-dns-update-sandbox' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: ./.github/workflows/manage-rules.yml
+    with:
+      rules: ${{ inputs.domains }}
+      subscription: ${{ inputs.subscription }}
+      operation: add
+      matching: exact-host
+      mode: prepare-rules-pr

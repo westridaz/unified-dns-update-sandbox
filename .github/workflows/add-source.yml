@@ -70,6 +70,15 @@ on:
         description: Optional reviewed feed description override
         type: string
 
+  workflow_call:
+    inputs:
+      source_selector:
+        required: true
+        type: string
+      operation:
+        required: true
+        type: string
+
 permissions: {}
 
 jobs:
@@ -198,4 +207,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SUBSCRIPTION_KIND: ${{ needs.validate-proposal.outputs.subscription }}
           SOURCE_OPERATION: ${{ inputs.operation }}
-        run: bash scripts/open-source-registration.sh "$RUNNER_TEMP/registration" "$SOURCE_OPERATION"
+        run: |
+          bash scripts/check-simple-source-review.sh current-main
+          bash scripts/open-source-registration.sh "$RUNNER_TEMP/registration" "$SOURCE_OPERATION"

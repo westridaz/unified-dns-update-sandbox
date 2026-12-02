@@ -13,6 +13,7 @@ import { textLines } from './filter-format.js';
 import { declaredSourceLicenses, hashBytes, sourceLicenses } from './source-licenses.js';
 import { externalUrl, publicFeedFetch } from './standalone.js';
 
+const repositoryUrl = 'https://github.com/' + (process.env.GITHUB_REPOSITORY ?? 'westridaz/unified-dns-update-sandbox');
 const json = async (path) => JSON.parse(await readFile(new URL(path, repositoryRoot), 'utf8'));
 const display = (s) => String(s ?? 'Unavailable').replace(/[<>&|`[\]!*_~@\\]|[\p{Cc}\p{Cf}]/gu,
   (character) => /[\p{Cc}\p{Cf}]/u.test(character) ? ' ' : `&#${character.codePointAt(0)};`);
@@ -65,7 +66,7 @@ function receiptSummary(receipt) {
     ...Object.entries(receipt.candidates).map(([field, { value, provenance }]) =>
       `| ${field} | ${display(value)} | ${provenance} |`),
     '', `Fields requiring input or conflict resolution: ${display(receipt.unresolvedFields.join(', ') || 'None')}`, '',
-    '[Registration procedure](https://github.com/westridaz/Unified-DNS/blob/main/docs/standalone-subscriptions.md#propose-a-feed-from-github-actions)', '',
+    '[Registration procedure](https://github.com/westridaz/unified-dns-update-sandbox/blob/main/docs/standalone-subscriptions.md#propose-a-feed-from-github-actions)', '',
   ];
 }
 
@@ -199,6 +200,7 @@ async function lifecycleReport(operation, sources) {
     '', snapshot ? 'Production snapshot verified.' : 'Production snapshot unavailable or unverified.', '',
     ...(target && operation === 'prepare-removal-pr' ? [
       `Proposed removal affects **${display(target.entry.standaloneKind)}** only. Historical production snapshots are retained.`,
+      `Verified archived rules: ${display(acceptedCount(previous?.rules))}.`,
       'Published source rule counts and exact overlap do not measure unique rules lost after compilation.', '',
       ...(previous?.overlap ? ['| Subscription | Exact rule overlap | Literal hostname overlap |', '| --- | ---: | ---: |',
         ...Object.entries(previous.overlap).map(([id, counts]) => `| ${id} | ${counts.exactRules} | ${counts.literalDomainNames} |`)] : ['Published overlap unavailable.']),
@@ -238,7 +240,7 @@ function simpleReviewSummary(report) {
       'Approve only after verifying that the publisher has the right to grant these terms and that the license and attribution are complete.',
       'Approval authorizes exact-byte archiving, normalization and public redistribution of this exact feed in the compiled subscription. It lets the workflow create a draft for review. Merging and production publication remain separate.',
     ] : []), '',
-    '[Advanced Management](https://github.com/westridaz/unified-dns-update-sandbox/actions/workflows/add-source.yml)', '',
+    `[Advanced Management](${repositoryUrl}/actions/workflows/add-source.yml)`, '',
   ].join('\n');
 }
 

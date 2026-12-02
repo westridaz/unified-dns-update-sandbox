@@ -143,6 +143,8 @@ function summarize(report) {
       : [report.overlapStatus ?? 'Unavailable.']),
     '', 'Hostname matches ignore polarity and parent/subdomain coverage. These are local changes. Removing a local rule may leave a hostname blocked by another rule or subscription.',
     '', '### Expected changes and recommendation', '', report.recommendation, '',
+    ...(report.operation === 'remove' && report.matching === 'exact-host' && report.missing.length
+      ? ['Exact-host entries missing from the local file:', '', ...report.missing.map((rule) => `- \`${rule}\``), ''] : []),
     ...(report.invalid.length ? ['Invalid entry details are in the JSON report.'] : []),
   ].join('\n') + '\n';
 }
