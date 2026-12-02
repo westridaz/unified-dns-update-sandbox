@@ -1,0 +1,27 @@
+name: Bug report
+description: Report a compiler, publication, or documentation bug.
+body:
+  - type: markdown
+    attributes:
+      value: Remove credentials, private hostnames, and client information before posting.
+  - type: input
+    id: version
+    attributes:
+      label: "Affected commit or release"
+      description: "Include the commit SHA, release URL, or workflow run if available."
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: "Reproduction steps"
+      description: "Include relevant commands, Node.js or AdGuard Home version, and environment details."
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: "Expected and actual behavior"
+      description: "Describe both outcomes and include a minimal redacted error excerpt if available."
+    validations:
+      required: true

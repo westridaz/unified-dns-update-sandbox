@@ -1,0 +1,33 @@
+name: False positive
+description: Report a legitimate hostname blocked by Unified-DNS.
+body:
+  - type: markdown
+    attributes:
+      value: Remove credentials, private hostnames, and client information before posting.
+  - type: dropdown
+    id: profile
+    attributes:
+      label: Affected profile
+      options:
+        - Light
+        - Normal
+        - Pro
+        - Ultimate
+        - Security
+        - Multiple or unsure
+    validations:
+      required: true
+  - type: input
+    id: hostname
+    attributes:
+      label: "Blocked hostname"
+      description: "Enter the exact hostname from the AdGuard Home Query Log."
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: "What stopped working?"
+      description: "Describe the affected service and include the matching rule and a redacted Query Log entry if available."
+    validations:
+      required: true

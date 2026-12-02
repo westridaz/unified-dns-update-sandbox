@@ -1,0 +1,31 @@
+{
+  "sources": {
+    "oisd-big": {
+      "name": "OISD Big (AdGuard registry snapshot)",
+      "source": "https://raw.githubusercontent.com/AdguardTeam/HostlistsRegistry/main/assets/filter_27.txt",
+      "type": "adblock",
+      "enabled": true,
+      "attribution": "OISD (sjhgvr), via AdGuard Host Lists Registry",
+      "homepage": "https://oisd.nl/",
+      "license": "GPL-3.0",
+      "licenseUrl": "https://oisd.nl/faq"
+    },
+    "shadowwhisperer-malware": {
+      "name": "ShadowWhisperer Malware",
+      "source": "https://raw.githubusercontent.com/ShadowWhisperer/BlockLists/master/Lists/Malware",
+      "type": "adblock",
+      "enabled": true,
+      "attribution": "ShadowWhisperer, BlockLists Malware",
+      "homepage": "https://github.com/ShadowWhisperer/BlockLists",
+      "license": "Unlicense",
+      "licenseUrl": "https://github.com/ShadowWhisperer/BlockLists/blob/master/LICENSE"
+    }
+  },
+  "profiles": {
+    "light": null,
+    "normal": null,
+    "pro": "oisd-big",
+    "ultimate": "oisd-big",
+    "security": "shadowwhisperer-malware"
+  }
+}

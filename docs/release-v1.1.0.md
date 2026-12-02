@@ -1,0 +1,13 @@
+# Unified-DNS v1.1.0
+
+Unified-DNS now provides eleven independent AdGuard Home subscriptions. The five existing HaGeZi URLs are preserved. OISD Big and Small offer alternative general-purpose lists. OISD NSFW and NSFW Small provide separate adult-content filtering.
+
+- Subscribe to Blocklist under DNS blocklists and to Allowlist under DNS allowlists. Blocklist includes the approved Politie DNS feed. Both standalone lists have compact English headers and links to original-language attribution and notices.
+- Use the website to browse subscriptions by provider or list type and inspect checksummed publication history. The 24-hour and 7-day views show each publication by default. Longer ranges default to the last publication of each UTC day. Use the aggregation selector to switch views and compare profiles with labeled axes, legends, and keyboard, pointer, or touch inspection.
+- The charts cover rules, rule-count changes, build time, peak memory, list sizes, and source archive size. Zero values remain visible, and missing measurements leave gaps. Chromium desktop and mobile checks used all nine verified production publications. See the [readiness report](https://github.com/westridaz/Unified-DNS/blob/main/docs/v1.1.0-readiness.md#website) for verification details.
+- Production publishes lists, matching source archives, attribution, statistics, and history together. Unchanged builds keep the previous publication. Identical archived inputs produce the same filtering rules.
+- Compilation batches file processing. Archived-input benchmarks measured a speed improvement with variable peak memory. See the [benchmark details](https://github.com/westridaz/Unified-DNS/blob/main/docs/compilation-performance.md).
+
+This is a source-only release. Use the existing [subscription URLs](https://github.com/westridaz/Unified-DNS/blob/main/README.md#subscription-urls) for generated lists and the [production branch](https://github.com/westridaz/Unified-DNS/tree/production) for checksums and matching source archives. [GPL-3.0 license](https://github.com/westridaz/Unified-DNS/blob/main/LICENSE) · [Upstream licenses and attribution](https://github.com/westridaz/Unified-DNS/blob/main/docs/upstream-sources.md)
+
+AdGuard Home v1.0.0 rejects a comment-only subscription when adding it. Add Allowlist when it contains an exception. Raw branch URLs can temporarily serve files from different publications while caches refresh. The dashboard verifies history against its statistics checksum. Historical records only include verifiable data, and older matching inputs are subject to the [documented preservation limits](https://github.com/westridaz/Unified-DNS/blob/main/docs/source-preservation.md).

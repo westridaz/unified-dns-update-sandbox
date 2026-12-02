@@ -1,0 +1,33 @@
+name: Missed blocking
+description: Report a hostname that you expected a profile to block.
+body:
+  - type: markdown
+    attributes:
+      value: Remove credentials, private hostnames, and client information before posting.
+  - type: dropdown
+    id: profile
+    attributes:
+      label: Affected profile
+      options:
+        - Light
+        - Normal
+        - Pro
+        - Ultimate
+        - Security
+        - Multiple or unsure
+    validations:
+      required: true
+  - type: input
+    id: hostname
+    attributes:
+      label: "Hostname"
+      description: "Enter the exact public hostname. Use plain text."
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: "Why should it be blocked?"
+      description: "Explain the behavior, include supporting evidence, and note the Query Log result after updating the list."
+    validations:
+      required: true

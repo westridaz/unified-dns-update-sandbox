@@ -1,0 +1,131 @@
+{
+  "sharedSources": [
+    "custom-blacklist",
+    "custom-whitelist"
+  ],
+  "exclusionsSources": [
+    "custom/exclusions.txt"
+  ],
+  "profiles": {
+    "light": {
+      "name": "Light",
+      "description": "Essential ad and tracker protection with minimal breakage.",
+      "sources": [
+        "hagezi-light"
+      ],
+      "output": "lists/unified-light.txt",
+      "provider": "hagezi",
+      "purpose": "general"
+    },
+    "normal": {
+      "name": "Normal",
+      "description": "Balanced ad, tracker, and threat blocking for everyday use.",
+      "sources": [
+        "hagezi-normal"
+      ],
+      "output": "lists/unified-normal.txt",
+      "provider": "hagezi",
+      "purpose": "general"
+    },
+    "pro": {
+      "name": "Pro",
+      "description": "Extended privacy and telemetry protection.",
+      "sources": [
+        "hagezi-pro"
+      ],
+      "output": "lists/unified-pro.txt",
+      "provider": "hagezi",
+      "purpose": "general"
+    },
+    "ultimate": {
+      "name": "Ultimate",
+      "description": "The most aggressive general-purpose filtering profile.",
+      "sources": [
+        "hagezi-ultimate"
+      ],
+      "output": "lists/unified-ultimate.txt",
+      "provider": "hagezi",
+      "purpose": "general"
+    },
+    "security": {
+      "name": "Security",
+      "description": "Threat intelligence focused on malware, phishing, and other malicious domains.",
+      "sources": [
+        "hagezi-threat-intelligence"
+      ],
+      "output": "lists/unified-security.txt",
+      "provider": "hagezi",
+      "purpose": "security"
+    },
+    "oisd-big": {
+      "name": "Unified OISD Big",
+      "description": "Broader general-purpose OISD filtering for ads, trackers and threats.",
+      "sources": [
+        "oisd-big"
+      ],
+      "output": "lists/unified-oisd-big.txt",
+      "provider": "oisd",
+      "purpose": "general",
+      "publish": true
+    },
+    "oisd-small": {
+      "name": "Unified OISD Small",
+      "description": "Smaller general-purpose OISD filtering focused on ads.",
+      "sources": [
+        "oisd-small"
+      ],
+      "output": "lists/unified-oisd-small.txt",
+      "provider": "oisd",
+      "purpose": "general",
+      "publish": true
+    },
+    "oisd-nsfw": {
+      "name": "Unified OISD NSFW",
+      "description": "OISD\u2019s broader adult-content list, for installations that explicitly want this filtering.",
+      "sources": [
+        "oisd-nsfw"
+      ],
+      "output": "lists/unified-oisd-nsfw.txt",
+      "provider": "oisd",
+      "purpose": "adult-content",
+      "publish": true,
+      "sharedSources": [],
+      "exclusionsSources": []
+    },
+    "oisd-nsfw-small": {
+      "name": "Unified OISD NSFW Small",
+      "description": "Adult-content filtering limited by OISD to names in the Tranco top million.",
+      "sources": [
+        "oisd-nsfw-small"
+      ],
+      "output": "lists/unified-oisd-nsfw-small.txt",
+      "provider": "oisd",
+      "purpose": "adult-content",
+      "publish": true,
+      "sharedSources": [],
+      "exclusionsSources": []
+    },
+    "blocklist": {
+      "name": "Blocklist",
+      "description": "Independent AdGuard Home blocklist.",
+      "sources": [
+        "blocklist"
+      ],
+      "sharedSources": [],
+      "sourcesFile": "custom/blocklist-sources.txt",
+      "output": "lists/blocklist.txt",
+      "kind": "blocklist"
+    },
+    "allowlist": {
+      "name": "Allowlist",
+      "description": "Independent AdGuard Home allowlist.",
+      "sources": [
+        "allowlist"
+      ],
+      "sharedSources": [],
+      "sourcesFile": "custom/allowlist-sources.txt",
+      "output": "lists/allowlist.txt",
+      "kind": "allowlist"
+    }
+  }
+}

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" role="img" aria-labelledby="title description">
+  <title id="title">Unified-DNS</title>
+  <desc id="description">Unified protection. Simplified DNS.</desc>
+  <defs>
+    <linearGradient id="background" x2="100%" y2="100%">
+      <stop stop-color="#0F172A"/>
+      <stop offset="1" stop-color="#152842"/>
+    </linearGradient>
+    <linearGradient id="edge">
+      <stop stop-color="#3B82F6"/>
+      <stop offset=".58" stop-color="#22D3EE"/>
+      <stop offset="1" stop-color="#10B981"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="1198" height="358" rx="26" fill="url(#background)" stroke="#3B82F6" stroke-opacity=".5" stroke-width="2"/>
+  <path d="M68 305h1064" stroke="url(#edge)" stroke-width="2" opacity=".8"/>
+  <g fill="none" stroke="#3B82F6" stroke-width="2" opacity=".38">
+    <path d="M850 56h110l94 92h80m-305 94h72l54-55h102l42 42h35M996 56v48m65 82v-48l73-70"/>
+    <circle cx="850" cy="56" r="5"/><circle cx="829" cy="242" r="5"/>
+    <circle cx="1134" cy="148" r="5"/><circle cx="1134" cy="229" r="5"/>
+    <circle cx="1134" cy="68" r="5"/>
+  </g>
+  <g transform="translate(95 93) scale(1.7)">
+    <path d="M48 5 83 20v23c0 21-14 37-35 47C27 80 13 64 13 43V20Z" fill="#0F172A" stroke="#22D3EE" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M31 34v13l17 14 17-14V34M48 61v14" fill="none" stroke="#F8FAFC" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="31" cy="34" r="5" fill="#22D3EE"/><circle cx="65" cy="34" r="5" fill="#22D3EE"/>
+    <circle cx="48" cy="61" r="5" fill="#10B981"/>
+  </g>
+  <g font-family="DejaVu Sans, sans-serif">
+    <text x="286" y="175" fill="#F8FAFC" font-size="78" font-weight="700">Unified-DNS</text>
+    <text x="290" y="230" fill="#22D3EE" font-size="32">Unified protection. Simplified DNS.</text>
+  </g>
+</svg>

@@ -1,0 +1,51 @@
+name: Production
+
+on: workflow_dispatch
+
+permissions: {}
+
+concurrency:
+  group: production-blocklists
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'westridaz/unified-dns-update-sandbox' && github.ref == 'refs/heads/main' && !github.event.repository.private
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run validate
+      - run: npm test
+      - name: Fetch and verify the previous production release
+        id: previous
+        run: node scripts/publish-production.js prepare "$RUNNER_TEMP/unified-dns-release"
+      - name: Compile and preserve sources for approved production profiles
+        env:
+          PRODUCTION_PRESERVE_SOURCES: '1'
+          PRODUCTION_BASELINE: ${{ steps.previous.outputs.baseline }}
+        run: npm run build:production
+      - name: Verify the snapshot and summarize the build
+        env:
+          PRODUCTION_BASELINE: ${{ steps.previous.outputs.baseline }}
+        run: node scripts/publish-production.js verify
+      - name: Publish the complete snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git --hostname github.com
+          node scripts/publish-production.js publish "$RUNNER_TEMP/unified-dns-release"
+      - name: Summarize failure
+        if: failure()
+        run: echo 'Production run failed. See the failed step for the source, validation, or Git error.' >> "$GITHUB_STEP_SUMMARY"

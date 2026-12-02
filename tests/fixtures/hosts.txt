@@ -1,0 +1,4 @@
+# Fixture hosts attribution
+127.0.0.1 localhost
+0.0.0.0 HOST.example.com another.example.com # split aliases
+192.0.2.4 redirect.example.com

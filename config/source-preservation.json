@@ -1,0 +1,36 @@
+{
+  "upstreams": [
+    {
+      "prefix": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/",
+      "git": "https://github.com/hagezi/dns-blocklists.git",
+      "ref": "refs/heads/main",
+      "immutablePrefix": "https://raw.githubusercontent.com/hagezi/dns-blocklists/{commit}/adblock/",
+      "license": "GPL-3.0",
+      "licenseUrl": "https://github.com/hagezi/dns-blocklists/blob/main/LICENSE",
+      "licenseSha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+    },
+    {
+      "references": {
+        "https://big.oisd.nl/": "https://raw.githubusercontent.com/sjhgvr/oisd/{commit}/abp_big.txt",
+        "https://small.oisd.nl/": "https://raw.githubusercontent.com/sjhgvr/oisd/{commit}/abp_small.txt",
+        "https://nsfw.oisd.nl/": "https://raw.githubusercontent.com/sjhgvr/oisd/{commit}/abp_nsfw.txt",
+        "https://nsfw-small.oisd.nl/": "https://raw.githubusercontent.com/sjhgvr/oisd/{commit}/abp_nsfw_small.txt"
+      },
+      "git": "https://github.com/sjhgvr/oisd.git",
+      "ref": "refs/heads/main",
+      "license": "GPL-3.0",
+      "licenseUrl": "https://github.com/sjhgvr/oisd/blob/main/LICENSE",
+      "licenseSha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "requireImmutableMatch": true
+    },
+    {
+      "references": {
+        "https://politie-dns.fournine.nl/politie-adguard.txt": null
+      },
+      "allowStandalone": true,
+      "license": "GPL-3.0",
+      "licenseUrl": "https://www.gnu.org/licenses/gpl-3.0.html",
+      "licenseSha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+    }
+  ]
+}

@@ -1,0 +1,201 @@
+name: Manage External Sources
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_url:
+        description: Public HTTPS feed URL without credentials, queries or fragments
+        type: string
+      subscription:
+        description: Standalone subscription for new feeds
+        default: blocklist
+        type: choice
+        options: [blocklist, allowlist]
+      operation:
+        description: Analyze, inspect, or prepare a draft proposal
+        required: true
+        default: analyze
+        type: choice
+        options: [analyze, inspect, prepare-registration-pr, prepare-removal-pr, prepare-update-pr]
+      source_selector:
+        description: Exact registered source ID or URL for inspection, removal or update
+        type: string
+      check_upstream:
+        description: Contact the selected feed during inspection to compare current bytes
+        type: boolean
+        default: false
+      redistribution_approved:
+        description: I approve the reviewed license, exact archiving, and redistribution of the compiled mix
+        default: false
+        type: boolean
+      publisher_name:
+        description: Reviewed publisher or feed name (registration only)
+        type: string
+      publisher_homepage:
+        description: Public publisher homepage (registration only)
+        type: string
+      attribution:
+        description: Required attribution (registration only)
+        type: string
+      evidence_url:
+        description: Reviewed public grant for the exact feed (registration only)
+        type: string
+      license_url:
+        description: Official legal-code URL or exact plain-text license mirror (registration only)
+        type: string
+      reviewed_license:
+        description: Reviewed license identifier (registration only)
+        type: choice
+        default: auto
+        options: [auto, GPL-3.0, CC-BY-3.0, CC-BY-4.0, CC0-1.0]
+      copyright_notice:
+        description: Required copyright text, if supplied by the publisher
+        type: string
+      additional_notice:
+        description: Complete additional publisher NOTICE or attribution text, if required
+        type: string
+      analysis_receipt:
+        description: Digest from a previous analysis summary to reuse its reviewed suggestions
+        type: string
+      reviewed_sha256:
+        description: Reviewed source SHA-256 for manual registration or extra verification
+        type: string
+      publisher_document_url:
+        description: Optional public plain-text publisher document, explicitly selected for analysis
+        type: string
+      feed_title:
+        description: Optional reviewed feed title override
+        type: string
+      feed_description:
+        description: Optional reviewed feed description override
+        type: string
+
+permissions: {}
+
+jobs:
+  analysis:
+    if: github.repository == 'westridaz/unified-dns-update-sandbox' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    outputs:
+      proposal: ${{ steps.analyze.outputs.proposal }}
+      sha256: ${{ steps.analyze.outputs.sha256 }}
+      subscription: ${{ steps.analyze.outputs.subscription }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: source
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: production
+          path: production-snapshot
+          persist-credentials: false
+          sparse-checkout: |
+            lists
+            attribution
+            sources
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: source/package-lock.json
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: source
+      - name: Analyze external source
+        id: analyze
+        working-directory: source
+        env:
+          SOURCE_SELECTOR: ${{ inputs.source_selector }}
+          CHECK_UPSTREAM: ${{ inputs.check_upstream }}
+          SOURCE_URL: ${{ inputs.source_url }}
+          SUBSCRIPTION_KIND: ${{ inputs.subscription }}
+          SOURCE_OPERATION: ${{ inputs.operation }}
+          APPROVE_REDISTRIBUTION: ${{ inputs.redistribution_approved }}
+          PUBLISHER_NAME: ${{ inputs.publisher_name }}
+          PUBLISHER_HOMEPAGE: ${{ inputs.publisher_homepage }}
+          SOURCE_ATTRIBUTION: ${{ inputs.attribution }}
+          EVIDENCE_URL: ${{ inputs.evidence_url }}
+          ANALYSIS_RECEIPT: ${{ inputs.analysis_receipt }}
+          REVIEWED_SHA256: ${{ inputs.reviewed_sha256 }}
+          PUBLISHER_DOCUMENT_URL: ${{ inputs.publisher_document_url }}
+          FEED_TITLE: ${{ inputs.feed_title }}
+          FEED_DESCRIPTION: ${{ inputs.feed_description }}
+          REVIEWED_LICENSE: ${{ inputs.reviewed_license }}
+          SOURCE_COPYRIGHT: ${{ inputs.copyright_notice }}
+          SOURCE_NOTICE: ${{ inputs.additional_notice }}
+          LICENSE_URL: ${{ inputs.license_url }}
+          PRODUCTION_LISTS: ${{ github.workspace }}/production-snapshot/lists
+          ANALYSIS_REPORT: ${{ runner.temp }}/external-source-analysis.json
+        run: node scripts/manage-external-source.js analyze
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always() && steps.analyze.outcome != 'skipped'
+        with:
+          name: external-source-analysis
+          path: ${{ runner.temp }}/external-source-analysis.json
+          if-no-files-found: warn
+          retention-days: 7
+
+  validate-proposal:
+    if: github.repository == 'westridaz/unified-dns-update-sandbox' && github.ref == 'refs/heads/main' && (inputs.operation == 'prepare-removal-pr' || ((inputs.operation == 'prepare-registration-pr' || inputs.operation == 'prepare-update-pr') && inputs.redistribution_approved)) && needs.analysis.outputs.proposal != ''
+    needs: analysis
+    outputs:
+      subscription: ${{ needs.analysis.outputs.subscription }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Stage and validate the reviewed configuration
+        env:
+          FEED_PROPOSAL: ${{ needs.analysis.outputs.proposal }}
+          FEED_SHA256: ${{ needs.analysis.outputs.sha256 }}
+          PROPOSAL_BODY: ${{ runner.temp }}/external-source-pr.md
+        run: |
+          node scripts/manage-external-source.js apply
+          npm run validate
+          npm test
+          git diff --check
+          mkdir "$RUNNER_TEMP/registration"
+          git diff --binary --full-index --no-ext-diff -- config/sources.json config/source-preservation.json custom/blocklist-sources.txt custom/allowlist-sources.txt > "$RUNNER_TEMP/registration/proposal.patch"
+          mv "$PROPOSAL_BODY" "$RUNNER_TEMP/registration/pr.md"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: validated-source-proposal
+          path: ${{ runner.temp }}/registration/
+          if-no-files-found: error
+          retention-days: 7
+
+  registration:
+    if: github.repository == 'westridaz/unified-dns-update-sandbox' && github.ref == 'refs/heads/main' && (inputs.operation == 'prepare-removal-pr' || ((inputs.operation == 'prepare-registration-pr' || inputs.operation == 'prepare-update-pr') && inputs.redistribution_approved))
+    needs: validate-proposal
+    environment: external-source-registration
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: validated-source-proposal
+          path: ${{ runner.temp }}/registration
+      - name: Open a draft external source pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SUBSCRIPTION_KIND: ${{ needs.validate-proposal.outputs.subscription }}
+          SOURCE_OPERATION: ${{ inputs.operation }}
+        run: bash scripts/open-source-registration.sh "$RUNNER_TEMP/registration" "$SOURCE_OPERATION"

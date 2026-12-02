@@ -1,0 +1,3 @@
+# Preserve the publisher's exact legal-code bytes and original final blank line.
+licenses/CC*.txt -text
+licenses/CC-BY-4.0.txt whitespace=-blank-at-eof

@@ -1,0 +1,62 @@
+[
+  {
+    "id": "hagezi-light",
+    "type": "adblock",
+    "source": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/light.txt"
+  },
+  {
+    "id": "hagezi-normal",
+    "type": "adblock",
+    "source": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/multi.txt"
+  },
+  {
+    "id": "hagezi-pro",
+    "type": "adblock",
+    "source": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/pro.txt"
+  },
+  {
+    "id": "hagezi-ultimate",
+    "type": "adblock",
+    "source": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/ultimate.txt"
+  },
+  {
+    "id": "hagezi-threat-intelligence",
+    "type": "adblock",
+    "source": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/tif.txt"
+  },
+  {
+    "id": "oisd",
+    "type": "adblock",
+    "source": "https://raw.githubusercontent.com/AdguardTeam/HostlistsRegistry/main/assets/filter_27.txt"
+  },
+  {
+    "id": "adguard",
+    "type": "adblock",
+    "source": "https://raw.githubusercontent.com/AdguardTeam/HostlistsRegistry/main/assets/filter_1.txt"
+  },
+  {
+    "id": "onehosts",
+    "type": "adblock",
+    "source": "https://raw.githubusercontent.com/badmojr/1Hosts/master/Lite/adblock.txt"
+  },
+  {
+    "id": "steven",
+    "type": "hosts",
+    "source": "https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts"
+  },
+  {
+    "id": "dandelion",
+    "type": "adblock",
+    "source": "https://raw.githubusercontent.com/DandelionSprout/adfilt/master/Alternate%20versions%20Anti-Malware%20List/AntiMalwareAdGuardHome.txt"
+  },
+  {
+    "id": "shadow",
+    "type": "adblock",
+    "source": "https://raw.githubusercontent.com/ShadowWhisperer/BlockLists/master/Lists/Malware"
+  },
+  {
+    "id": "lowe",
+    "type": "adblock",
+    "source": "https://raw.githubusercontent.com/AdguardTeam/HostlistsRegistry/main/assets/filter_3.txt"
+  }
+]

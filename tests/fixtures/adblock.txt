@@ -1,0 +1,9 @@
+[Adblock Plus]
+! Copyright Fixture Maintainer
+! Version: fixture-1
+!#include https://fixture.example/never-fetch.txt
+||blocked.example.com^
+||sub.blocked.example.com^
+||excluded.example.com^
+@@||upstream-exception.example.com^
+bare.example.com

@@ -1,0 +1,20 @@
+{
+  "maxBlockingRuleDropFraction": 0.2,
+  "minBlockingRules": {
+    "light": 40000,
+    "normal": 90000,
+    "pro": 110000,
+    "ultimate": 135000,
+    "security": 420000,
+    "oisd-big": 100000,
+    "oisd-small": 25000,
+    "oisd-nsfw": 100000,
+    "oisd-nsfw-small": 3000,
+    "blocklist": 0,
+    "allowlist": 0
+  },
+  "sourceRuleRatio": {
+    "minimum": 0.5,
+    "maximum": 1.5
+  }
+}

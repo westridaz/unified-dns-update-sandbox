@@ -1,0 +1,3 @@
+! Unified-DNS Custom Blacklist
+! Add domains you want to block.
+! Example: ||ads.example.com^

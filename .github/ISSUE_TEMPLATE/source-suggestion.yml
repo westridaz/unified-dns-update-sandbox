@@ -1,0 +1,34 @@
+name: Source suggestion
+description: Propose an upstream feed for evaluation.
+body:
+  - type: markdown
+    attributes:
+      value: Remove credentials, private hostnames, and client information before posting.
+  - type: input
+    id: feed
+    attributes:
+      label: "Direct feed URL"
+      description: "Provide the HTTPS download URL for the DNS rules."
+    validations:
+      required: true
+  - type: input
+    id: upstream
+    attributes:
+      label: "Maintainer and project homepage"
+      description: "Include the maintainer name and upstream project URL."
+    validations:
+      required: true
+  - type: textarea
+    id: license
+    attributes:
+      label: "License and redistribution terms"
+      description: "Link to the license and describe the attribution and redistribution requirements."
+    validations:
+      required: true
+  - type: textarea
+    id: fit
+    attributes:
+      label: "Format, profile, and expected benefit"
+      description: "Describe the DNS rule format, intended profile, likely overlap, and known false positives."
+    validations:
+      required: true

@@ -1,0 +1,3 @@
+! Unified-DNS Custom Whitelist
+! Add domains you want to allow.
+! Example: @@||example.com^

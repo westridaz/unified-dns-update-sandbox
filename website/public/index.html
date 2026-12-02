@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Choose a Unified-DNS blocklist for AdGuard Home and explore published production statistics and upstream sources.">
+  <title>Unified-DNS · DNS blocklists for AdGuard Home</title>
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+  <script type="module" src="./management.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="header">
+    <div class="shell header-layout">
+      <a class="brand" href="./"><img src="./assets/favicon.svg" alt="" width="34" height="34"> Unified-DNS</a>
+      <nav aria-label="Main navigation">
+        <a href="#profiles">Profiles</a><a href="#statistics">Statistics</a><a href="#history">History</a><a href="#sources">Sources</a><a href="#management">Custom rules</a><a href="#install">Install</a><a href="#documentation">Docs</a>
+      </nav>
+      <button id="theme" class="button quiet" type="button" hidden>Switch theme</button>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero shell" aria-labelledby="headline">
+      <div>
+        <h1 id="headline">Unified protection.<br><span>Simplified DNS.</span></h1>
+        <p>Independent AdGuard Home profiles. Choose by provider or filtering goal.</p>
+        <div class="actions">
+          <a class="button primary" href="#profiles">Browse profiles</a>
+          <a class="button" href="https://github.com/westridaz/Unified-DNS">View on GitHub</a>
+        </div>
+      </div>
+      <div class="hero-mark" aria-hidden="true">
+        <img class="mark-dark" src="./assets/logo-dark.svg" alt="" width="128" height="128">
+        <img class="mark-light" src="./assets/logo-light.svg" alt="" width="128" height="128">
+      </div>
+      <dl class="release-strip">
+        <div><dt>Production status</dt><dd><span id="release-state" role="status">Checking production health</span></dd></div>
+        <div><dt>Latest stable release</dt><dd id="stable-version">Unavailable</dd></div>
+        <div><dt>Unique blocked domain entries</dt><dd class="production-counter" id="unique-blocked">Unavailable</dd></div>
+        <div><dt>Total blocking rules</dt><dd class="production-counter" id="combined-blocking">Unavailable</dd></div>
+        <div><dt>Available subscriptions</dt><dd class="production-counter" id="available-subscriptions">Unavailable</dd></div>
+        <div><dt>Last successful publication</dt><dd id="published">Unavailable</dd></div>
+        <div><dt>Scheduled build interval</dt><dd id="build-interval">Every 6 hours</dd></div>
+        <div><dt>Workflow history</dt><dd><a href="https://github.com/westridaz/Unified-DNS/actions/workflows/production.yml">View production runs</a></dd></div>
+      </dl>
+      <p class="production-note"><span id="health-detail"></span> Domain entries and rules measure published list content. <a href="https://github.com/westridaz/Unified-DNS/blob/main/docs/production.md#global-statistics">Counting method</a></p>
+    </section>
+
+    <noscript><p class="shell notice">Enable JavaScript to load release data and copy subscriptions, or <a href="https://github.com/westridaz/Unified-DNS#subscription-urls">get subscription links on GitHub</a>.</p></noscript>
+
+    <section class="shell section" id="profiles" aria-labelledby="profiles-title">
+      <div class="section-heading">
+        <h2 id="profiles-title">Filtering profiles</h2>
+        <p>Start with one general-purpose profile, or choose Security for threat-focused filtering.</p>
+      </div>
+      <p id="config-error" class="notice" hidden>Profile configuration could not be loaded. <a href="https://github.com/westridaz/Unified-DNS#subscription-urls">Get the subscription URLs on GitHub</a>.</p>
+      <div class="provider-control">
+        <label for="provider-filter">Provider</label>
+        <select id="provider-filter">
+          <option value="all">All profiles</option>
+          <option value="hagezi">HaGeZi</option>
+          <option value="oisd">OISD</option>
+          <option value="blocklist">Blocklist</option>
+          <option value="allowlist">Allowlist</option>
+        </select>
+      </div>
+      <section class="profile-group" data-profile-group aria-labelledby="hagezi-profiles">
+        <h3 id="hagezi-profiles">HaGeZi</h3>
+        <div><div id="profile-cards" class="card-grid"></div></div>
+      </section>
+      <section class="profile-group" data-profile-group aria-labelledby="oisd-profiles">
+        <h3 id="oisd-profiles">OISD</h3>
+        <div>
+          <h4>General-purpose filtering</h4>
+          <div id="oisd-profile-cards" class="card-grid"></div>
+        </div>
+        <div>
+          <h4>Adult-content filtering</h4>
+          <div id="adult-profile-cards" class="card-grid"></div>
+        </div>
+      </section>
+      <section class="profile-group" data-profile-group aria-labelledby="standalone-blocklist">
+        <h3 id="standalone-blocklist">Blocklist</h3>
+        <p><a href="https://raw.githubusercontent.com/westridaz/Unified-DNS/production/attribution/blocklist.txt">View Blocklist source attribution</a></p>
+        <div><div id="blocklist-cards" class="card-grid"></div></div>
+      </section>
+      <section class="profile-group" data-profile-group aria-labelledby="standalone-allowlist">
+        <h3 id="standalone-allowlist">Allowlist</h3>
+        <p><a href="https://raw.githubusercontent.com/westridaz/Unified-DNS/production/attribution/allowlist.txt">View Allowlist source attribution</a></p>
+        <div><div id="allowlist-cards" class="card-grid"></div></div>
+      </section>
+      <p class="notice">Standalone input files and published rules are public. Keep private hostnames and credentials out of these files.</p>
+      <p id="clipboard-status" class="visually-hidden" role="status"></p>
+    </section>
+
+    <section class="shell section" id="management" aria-labelledby="management-title">
+      <div class="section-heading">
+        <h2 id="management-title">Custom Rules &amp; Sources</h2>
+        <p>Review the standalone Blocklist and Allowlist. Changes are proposed in GitHub.</p>
+      </div>
+      <dl class="release-strip management-counts" aria-label="Standalone overview">
+        <div><dt>Local Blocklist rules</dt><dd id="management-local-blocklist">Unavailable</dd></div>
+        <div><dt>Local Allowlist rules</dt><dd id="management-local-allowlist">Unavailable</dd></div>
+        <div><dt>Registered Blocklist feeds</dt><dd id="management-feeds-blocklist">Unavailable</dd></div>
+        <div><dt>Registered Allowlist feeds</dt><dd id="management-feeds-allowlist">Unavailable</dd></div>
+        <div><dt>Published standalone blocks</dt><dd id="management-blocks">Unavailable</dd></div>
+        <div><dt>Published standalone exceptions</dt><dd id="management-exceptions">Unavailable</dd></div>
+      </dl>
+      <p class="management-status" id="management-state" role="status">Waiting for standalone configuration and production metadata.</p>
+      <div class="panel management-panel">
+        <h3>Local rules</h3>
+        <p>Choose the subscription and run Manage Custom Rules on GitHub to propose additions or removals. A rule found in production may also come from an external feed.</p>
+        <div class="actions">
+          <a class="button" href="https://github.com/westridaz/Unified-DNS/actions/workflows/manage-rules.yml">Manage Custom Rules</a>
+          <a id="management-input" href="https://github.com/westridaz/Unified-DNS/blob/main/custom/blocklist.txt">View Blocklist input</a>
+        </div>
+        <div class="management-controls">
+          <label>Subscription <select id="management-kind"><option value="blocklist">Blocklist</option><option value="allowlist">Allowlist</option></select></label>
+          <label>Search rules <input id="management-search" type="search" placeholder="Hostname, pattern or scope"></label>
+          <label>Sort by <select id="management-sort"><option value="rule">Normalized rule</option><option value="pattern">Hostname or pattern</option><option value="scope">Matching scope</option><option value="polarity">Polarity</option></select></label>
+        </div>
+        <p id="management-input-status"></p>
+        <p id="management-rule-state" role="status">Waiting for local rules.</p>
+        <div id="management-table" class="table-wrap" tabindex="0" role="region" aria-label="Local rules table" hidden>
+          <table>
+            <thead><tr><th scope="col">Normalized rule</th><th scope="col">Hostname or pattern</th><th scope="col">Matching scope</th><th scope="col">Polarity</th><th scope="col">Published output</th></tr></thead>
+            <tbody id="management-rule-rows"></tbody>
+          </table>
+        </div>
+        <div id="management-pages" class="actions" hidden>
+          <button type="button" class="button quiet" id="management-prev">Previous page</button>
+          <button type="button" class="button quiet" id="management-next">Next page</button>
+        </div>
+      </div>
+      <div class="panel management-panel">
+        <h3>External sources</h3>
+        <p>Open Manage External Sources on GitHub to analyze a new feed. To inspect, update or remove an existing feed, use its exact source ID in the workflow.</p>
+        <div class="actions">
+          <a class="button primary" href="https://github.com/westridaz/Unified-DNS/actions/workflows/add-source.yml">Add External Source</a>
+          <a href="https://github.com/westridaz/Unified-DNS/blob/main/docs/standalone-subscriptions.md#inspect-remove-or-update-a-registered-feed">Manage existing sources</a>
+        </div>
+        <p id="management-feed-state" role="status">Waiting for source inventory.</p>
+        <div id="management-feeds" class="management-feeds"></div>
+        <p id="management-copy-status" class="visually-hidden" role="status"></p>
+      </div>
+    </section>
+
+    <section class="shell section" id="statistics" aria-labelledby="stats-title">
+      <div class="section-heading">
+        <h2 id="stats-title">Live statistics</h2>
+        <p>Data from the last successful publication.</p>
+      </div>
+      <div class="panel notice" id="stats-status" role="status">Waiting for published statistics.</div>
+      <div id="stats-content" hidden>
+        <div class="stats-grid">
+          <div class="panel"><h3>Blocking rules by profile</h3><ul id="chart" class="chart"></ul></div>
+          <div class="panel"><h3>Build details</h3><dl id="build-details" class="details"></dl></div>
+        </div>
+        <div class="panel report">
+          <h3>Profile metrics</h3>
+          <p>Duplicates are excess identical inputs counted before exclusions and compression. The publisher does not measure transformation-specific removals.</p>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Profile metrics table">
+            <table><thead><tr><th scope="col">Profile</th><th scope="col">Total rules</th><th scope="col">Rejected inputs</th><th scope="col">Exact duplicate inputs</th><th scope="col">Total rule change</th></tr></thead><tbody id="metrics"></tbody></table>
+          </div>
+        </div>
+        <div class="panel report">
+          <h3>Source downloads at publication</h3>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Source download results table">
+            <table><thead><tr><th scope="col">Source</th><th scope="col">Result</th><th scope="col">Attempts</th><th scope="col">Download time</th></tr></thead><tbody id="downloads"></tbody></table>
+          </div>
+        </div>
+      </div>
+      <p class="report-links"><a href="https://github.com/westridaz/Unified-DNS/blob/production/STATISTICS.md">Published report</a> <a href="https://raw.githubusercontent.com/westridaz/Unified-DNS/production/statistics.json">Statistics JSON</a> <a href="https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/metadata.json">Build metadata</a></p>
+    </section>
+
+    <section class="shell section" id="history" aria-labelledby="history-title">
+      <div class="section-heading">
+        <h2 id="history-title">Publication history</h2>
+        <p>Daily mode uses the last publication of each UTC day. The table shows individual publications for the selected profile.</p>
+      </div>
+      <p class="panel notice" id="history-status" role="status">Publication history is unavailable.</p>
+      <div id="history-content" hidden>
+        <div class="panel">
+          <div class="history-controls">
+            <label for="history-range">Range
+              <select id="history-range">
+                <option value="1">24 hours</option>
+                <option value="7" selected>7 days</option>
+                <option value="30">30 days</option>
+                <option value="90">90 days</option>
+                <option value="365">365 days</option>
+              </select>
+            </label>
+            <label for="history-aggregation">Aggregation
+              <select id="history-aggregation">
+                <option value="publication">Per publication</option>
+                <option value="daily">Daily</option>
+              </select>
+            </label>
+            <label for="history-provider">Provider or list type
+              <select id="history-provider"><option value="all">All profiles</option></select>
+            </label>
+            <label for="history-profile">Profile
+              <select id="history-profile"></select>
+            </label>
+            <label for="history-metric">Chart metric
+              <select id="history-metric">
+                <option value="rules">Rule count</option>
+                <option value="unique">Unique blocked domain entries</option>
+                <option value="combined">Combined blocking rules</option>
+                <option value="combined-exceptions">Combined exception rules</option>
+                <option value="change">Rule-count change</option>
+                <option value="bytes">Generated file size</option>
+                <option value="build">Build duration</option>
+                <option value="memory">Peak build memory</option>
+                <option value="archive">Source archive size</option>
+              </select>
+            </label>
+          </div>
+          <details id="history-compare">
+            <summary>Compare profiles</summary>
+            <div id="history-comparisons"></div>
+          </details>
+          <ul id="history-legend" aria-label="Chart legend"></ul>
+          <div id="history-chart"></div>
+          <p id="history-chart-status" role="status"></p>
+          <div id="history-inspector" hidden>
+            <label id="history-inspect-controls" for="history-inspect">Inspect publication
+              <input id="history-inspect" type="range" min="0" step="1">
+            </label>
+            <div id="history-tooltip" role="status"></div>
+          </div>
+        </div>
+        <div class="panel report">
+          <h3>Publications in the selected range</h3>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Publication history table">
+            <table>
+              <thead><tr><th scope="col">Published (UTC)</th><th scope="col">Compiler revision</th><th scope="col">Rules</th><th scope="col">Rule change</th><th scope="col">List size</th><th scope="col">Build</th><th scope="col">Peak memory</th><th scope="col">Source archive</th></tr></thead>
+              <tbody id="history-rows"></tbody>
+            </table>
+          </div>
+          <button type="button" class="button" id="history-more" hidden>Show more publications</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="shell section" id="sources" aria-labelledby="sources-title">
+      <div class="section-heading"><h2 id="sources-title">Source transparency</h2><p>Enabled upstream feeds and their profile assignments from the project configuration.</p></div>
+      <p id="source-error" class="notice" hidden>Source configuration could not be loaded. <a href="https://github.com/westridaz/Unified-DNS/blob/main/config/sources.json">View the source registry on GitHub</a>.</p>
+      <div class="panel table-wrap" tabindex="0" role="region" aria-label="Enabled upstream sources table">
+        <table><thead><tr><th scope="col">Upstream project</th><th scope="col">Attribution</th><th scope="col">Category</th><th scope="col">Profiles</th><th scope="col">License</th></tr></thead><tbody id="source-list"></tbody></table>
+      </div>
+    </section>
+
+    <section class="shell section" id="install" aria-labelledby="install-title">
+      <div class="section-heading"><h2 id="install-title">Install in AdGuard Home</h2><p>Add Blocklist under DNS blocklists and Allowlist under DNS allowlists. Choose a published provider profile for general-purpose filtering.</p></div>
+      <div class="install-grid">
+        <div class="panel">
+          <h3>Choose a profile</h3>
+          <p>Start with <strong>Normal</strong> for everyday filtering or <strong>Light</strong> for a conservative setup. Try <strong>Pro</strong> or <strong>Ultimate</strong> if you want stricter general-purpose filtering.</p>
+          <p>Enable <strong>Security</strong> when you want a dedicated feed for malicious domains. It has a different scope and can overlap with the general-purpose lists. OISD’s adult-content profiles are listed separately. Check each card for publication status.</p>
+        </div>
+        <div class="panel">
+          <h3>Add a custom list</h3>
+          <ol>
+            <li>Open <strong>Filters → DNS blocklists</strong> in AdGuard Home.</li>
+            <li>Choose <strong>Add blocklist → Add a custom list</strong>.</li>
+            <li>Enter a name, paste the subscription URL, and save.</li>
+            <li>Confirm the list is enabled and check the <strong>Query Log</strong> to verify filtering for your devices.</li>
+          </ol>
+          <a href="#profiles">Copy a subscription URL</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="shell section" id="documentation" aria-labelledby="docs-title">
+      <div class="section-heading"><h2 id="docs-title">Documentation</h2></div>
+      <ul class="doc-links">
+        <li><a href="https://github.com/westridaz/Unified-DNS#readme">README</a></li>
+        <li><a href="https://github.com/westridaz/Unified-DNS/blob/main/docs/production.md">Production documentation</a></li>
+        <li><a href="https://github.com/westridaz/Unified-DNS/blob/main/docs/source-analysis.md">Source analysis</a></li>
+        <li><a href="https://github.com/westridaz/Unified-DNS/blob/main/CONTRIBUTING.md">Contribution guidelines</a></li>
+        <li><a href="https://github.com/westridaz/Unified-DNS/blob/main/SECURITY.md">Security policy</a></li>
+        <li><a href="https://github.com/westridaz/Unified-DNS/blob/main/SUPPORT.md">Support</a></li>
+        <li><a href="https://github.com/westridaz/Unified-DNS/issues">GitHub issues</a></li>
+      </ul>
+    </section>
+  </main>
+  <footer><div class="shell footer-layout"><a class="brand" href="./"><img src="./assets/favicon.svg" alt="" width="28" height="28"> Unified-DNS</a><a href="./LICENSE">GNU GPL-3.0</a></div></footer>
+</body>
+</html>
