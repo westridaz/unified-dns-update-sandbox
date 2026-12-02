@@ -1,0 +1,9 @@
+! Title: Unified-DNS sandbox reviewed-update fixture
+! Description: Original reserved .example hostnames for isolated workflow verification.
+! Publisher: Unified-DNS maintainer
+! Homepage: https://github.com/westridaz/unified-dns-update-sandbox
+! Attribution: Unified-DNS maintainer, isolated reviewed-update fixture
+! License: CC0-1.0
+! License URL: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+! The publisher applies CC0 1.0 to the original rules in this file and permits their copying, modification, redistribution and exact-byte archiving.
+|before.udns-update.example^
