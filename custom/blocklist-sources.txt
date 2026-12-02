@@ -1,3 +1,2 @@
 ! Public input. Add one reviewed HTTPS blocklist feed URL per line.
 https://politie-dns.fournine.nl/politie-adguard.txt
-https://raw.githubusercontent.com/westridaz/unified-dns-update-sandbox/deaa06b53f47c8553110e04ab88a64d21ded80f2/fixture-inputs/v1.txt
