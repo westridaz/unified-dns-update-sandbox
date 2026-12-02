@@ -1,0 +1,22 @@
+name: Remove Source
+
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: Registered standalone source ID or exact URL
+        type: string
+        required: true
+
+permissions: {}
+
+jobs:
+  propose:
+    if: github.repository == 'westridaz/unified-dns-update-sandbox' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: ./.github/workflows/add-source.yml
+    with:
+      source_selector: ${{ inputs.source }}
+      operation: prepare-removal-pr
