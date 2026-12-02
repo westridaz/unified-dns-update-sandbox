@@ -1,5 +1,4 @@
 ! Unified-DNS Blocklist
 ! Public input. Add one domain or AdGuard Home rule per line.
 ! Reserved .example fixture for sandbox management checks
-|simple-management-existing.example^
 ||simple-management-existing.example^
