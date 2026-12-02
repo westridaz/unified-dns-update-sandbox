@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { promisify } from 'node:util';
 import { analyzeExternalSource } from '../scripts/external-source-analysis.js';
-import { metadataCollector, registrationReceipt, reviewedReceipt } from '../scripts/feed-receipt.js';
+import { metadataCollector, registrationReceipt, reviewedReceipt, simpleAddReview } from '../scripts/feed-receipt.js';
 import { sourceLicenses } from '../scripts/source-licenses.js';
 
 const sourceUrl = 'https://publisher.example.org/hosts.txt';
@@ -138,4 +138,52 @@ test('registration rejection logs clear reasons without echoing credentialed URL
     return true;
   });
   assert.doesNotMatch(await readFile(report, 'utf8'), /must-not-leak/);
+});
+
+test('simple Add Source requires complete inline evidence and pins the same-run receipt', async () => {
+  const grant = '# The publisher applies CC0 1.0 to the original rules in this file and permits their copying, modification, redistribution and exact-byte archiving.';
+  const fixture = complete.replace('# License: CC-BY-3.0', [
+    '# License: CC0-1.0', '# License URL: ' + sourceLicenses['CC0-1.0'].url, grant,
+  ].join('\n'));
+  const report = await run(fixture);
+  const receipt = registrationReceipt(report);
+  assert.equal(simpleAddReview(report, receipt).ANALYSIS_RECEIPT, receipt.digest);
+  assert.equal(simpleAddReview(report, receipt, receipt.digest).ANALYSIS_RECEIPT, receipt.digest);
+  for (const digest of ['', '0'.repeat(64)]) {
+    assert.throws(() => simpleAddReview(report, receipt, digest), /receipt is invalid/);
+  }
+  for (const change of [fixture + '\nnew.example.org', fixture.replace('Team and contributors', 'Different credit')]) {
+    const changed = await run(change);
+    assert.throws(() => simpleAddReview(changed, registrationReceipt(changed), receipt.digest), /bytes or reviewed metadata changed/);
+  }
+  for (const missing of [fixture.replace(grant, ''), 'example.org', complete,
+    fixture.replace(grant, grant + '\n# Evidence URL: https://example.org/grant')]) {
+    const candidate = await run(missing);
+    assert.throws(() => simpleAddReview(candidate, registrationReceipt(candidate)), /Advanced Management/);
+  }
+  assert.throws(() => simpleAddReview({ ...report, registeredSourceIds: ['existing'] }, receipt), /already registered/);
+  assert.throws(() => simpleAddReview({ ...report, compatible: false }, receipt), /selected subscription/);
+});
+
+test('simple Add Source requires an explicit approval record and current main', async (t) => {
+  const { writeFile } = await import('node:fs/promises');
+  const directory = await mkdtemp(join(tmpdir(), 'udns-sandbox-gate-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  await writeFile(join(directory, 'gh'), '#!/bin/sh\nprintf "%s\\n" "$MOCK_GH_OUTPUT"\n', { mode: 0o700 });
+  const script = new URL('../scripts/check-simple-source-review.sh', import.meta.url).pathname;
+  const gate = (command, output, extra = {}) => promisify(execFile)('bash', [script, command], { env: {
+    ...process.env, PATH: directory + ':' + process.env.PATH, GITHUB_RUN_ATTEMPT: '1',
+    GITHUB_REPOSITORY: 'owner/sandbox', GITHUB_RUN_ID: '123', GITHUB_SHA: 'analyzed-main',
+    MOCK_GH_OUTPUT: output, ...extra,
+  } });
+  const history = (state, name = 'external-source-review') => JSON.stringify([{
+    state, user: { login: 'reviewer' }, environments: [{ name }],
+  }]);
+  await gate('approved', history('approved'));
+  for (const record of ['[]', history('rejected'), history('approved', 'other')]) {
+    await assert.rejects(gate('approved', record), /Missing explicit approval/);
+  }
+  await assert.rejects(gate('approved', history('approved'), { GITHUB_RUN_ATTEMPT: '2' }), /Missing explicit approval/);
+  await gate('current-main', 'analyzed-main');
+  await assert.rejects(gate('current-main', 'new-main'), /Main changed since analysis/);
 });

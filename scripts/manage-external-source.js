@@ -7,7 +7,7 @@ import { loadConfiguration, repositoryRoot } from './configuration.js';
 import { downloadSource } from './download-source.js';
 import { analyzeExternalSource } from './external-source-analysis.js';
 import { applyFeedProposal, assertNewFeed, createFeedProposal } from './feed-proposal.js';
-import { metadataCollector, publicMetadataUrl, registrationReceipt, reviewedReceipt } from './feed-receipt.js';
+import { metadataCollector, publicMetadataUrl, registrationReceipt, reviewedReceipt, simpleAddReview } from './feed-receipt.js';
 import { applyLifecycleProposal, archivedAnalysis, compareNormalizedRules, publishedSources, selectStandalone, standaloneInventory } from './feed-lifecycle.js';
 import { textLines } from './filter-format.js';
 import { declaredSourceLicenses, hashBytes, sourceLicenses } from './source-licenses.js';
@@ -128,8 +128,8 @@ function summary(report) {
   ].join('\n');
 }
 
-async function proposalFor(report, sources, target) {
-  const values = reviewedReceipt(report, report.receipt, process.env, target?.id);
+async function proposalFor(report, sources, target, simpleInput) {
+  const values = reviewedReceipt(report, report.receipt, simpleInput ?? process.env, target?.id);
   if (target && !process.env.ANALYSIS_RECEIPT) throw new Error('Review the update comparison and provide its analysis receipt digest.');
   if (target && Object.entries(sources).some(([id, entry]) => id !== target.id && entry.source === report.sourceUrl)) {
     throw new Error('Replacement URL is already registered.');
@@ -137,9 +137,12 @@ async function proposalFor(report, sources, target) {
   const { license, licenseUrl, evidenceUrl } = values;
   const url = externalUrl(report.sourceUrl);
   try {
-    const evidence = await publicFeedFetch(evidenceUrl, { signal: AbortSignal.timeout(15000) });
-    await evidence.body?.cancel();
-    if (!evidence.ok) throw new Error('Evidence response is not HTTP 200');
+    // Simple review only accepts evidence within the verified feed bytes.
+    if (!simpleInput) {
+      const evidence = await publicFeedFetch(evidenceUrl, { signal: AbortSignal.timeout(15000) });
+      await evidence.body?.cancel();
+      if (!evidence.ok) throw new Error('Evidence response is not HTTP 200');
+    }
   } catch {
     throw new Error('Provide a directly accessible public HTTPS grant URL. Redirects and private addresses are rejected.');
   }
@@ -214,6 +217,31 @@ async function outputProposal(proposal, kind, sha256) {
   await appendFile(process.env.GITHUB_OUTPUT, `proposal=${JSON.stringify(proposal)}\nsubscription=${kind}\nsha256=${sha256 ?? ''}\n`);
 }
 
+function simpleReviewSummary(report) {
+  const values = report.receipt.candidates;
+  const rows = [
+    ['Source', report.sourceUrl], ['Subscription', report.subscription],
+    ['Title', values.feed_title?.value], ['Publisher', values.publisher_name?.value],
+    ['Publisher homepage', values.publisher_homepage?.value],
+    ['Format', report.format?.detected], ['Blocking rules', report.rules?.blocking],
+    ['Exception rules', report.rules?.exceptions], ['Duplicates', report.rules?.duplicates],
+    ['License', values.reviewed_license?.value], ['License terms', values.license_url?.value],
+    ['Publisher evidence', values.evidence_url?.value], ['Publisher grant', report.publisherMetadata?.redistributionGrant?.join(' ')],
+    ['Attribution', values.attribution?.value], ['Copyright notices', values.copyright_notice?.value],
+    ['Other notices', values.additional_notice?.value], ['SHA-256', report.sha256],
+    ['Decision', report.simpleReview],
+  ];
+  return [
+    '## Add Source review', '', '| Item | Result |', '| --- | --- |',
+    ...rows.map(([key, value]) => `| ${key} | ${display(value)} |`), '',
+    ...(report.simpleReview === 'Ready for review' ? [
+      'Approve only after verifying that the publisher has the right to grant these terms and that the license and attribution are complete.',
+      'Approval authorizes exact-byte archiving, normalization and public redistribution of this exact feed in the compiled subscription. It lets the workflow create a draft for review. Merging and production publication remain separate.',
+    ] : []), '',
+    '[Advanced Management](https://github.com/westridaz/unified-dns-update-sandbox/actions/workflows/add-source.yml)', '',
+  ].join('\n');
+}
+
 async function analyze() {
   const { sources } = await loadConfiguration();
   const operation = process.env.SOURCE_OPERATION;
@@ -251,28 +279,36 @@ async function analyze() {
   const document = await publisherDocument(process.env.PUBLISHER_DOCUMENT_URL);
   report.receipt = registrationReceipt(report, document);
   if (document?.status === 'failed') (report.rejectionReasons ??= []).push('Public publisher document download or text verification failed.');
-  const register = updating || operation === 'prepare-registration-pr';
+  const simple = operation === 'simple-review' || operation === 'simple-prepare';
+  const register = updating || operation === 'prepare-registration-pr' || operation === 'simple-prepare';
   let proposal;
   if (report.licensing) {
-    report.licensing.maintainerApproved = register && process.env.APPROVE_REDISTRIBUTION === 'true';
+    report.licensing.maintainerApproved = !simple && register && process.env.APPROVE_REDISTRIBUTION === 'true';
     report.licensing.status = report.receipt.licenseStatus;
   }
-  if (register) {
+  if (simple || register) {
     try {
-      const result = await proposalFor(report, sources, target);
-      proposal = result.proposal;
-      report.registrationEligible = true;
-      report.licensing.status = 'approved';
-      report.licensing.reviewedIdentifier = proposal.preservation.license;
-      report.receipt.reviewed = result.reviewed;
-      if (report.comparison) report.comparison.proposed.reviewed = result.reviewed;
-      report.licensing.redistributionVerified = true;
-      report.licensing.evidenceUrl = proposal.preservation.evidenceUrl;
-      report.licensing.licenseUrl = proposal.preservation.licenseUrl;
-      report.licensing.attribution = Object.values(proposal.registry)[0].attribution;
-      report.recommendation = 'Registration proposal ready for human review at this checksum.';
-      report.maintainerAction = 'Review the draft PR, exact feed hash, evidence and attribution. Wait for the required validate check.';
+      const simpleInput = simple ? simpleAddReview(report, report.receipt,
+        register ? process.env.ANALYSIS_RECEIPT ?? '' : undefined) : undefined;
+      if (simple) report.simpleReview = register ? 'Receipt revalidated' : 'Ready for review';
+      if (register) {
+        const result = await proposalFor(report, sources, target, simpleInput);
+        if (simple) report.licensing.maintainerApproved = true;
+        proposal = result.proposal;
+        report.registrationEligible = true;
+        report.licensing.status = 'approved';
+        report.licensing.reviewedIdentifier = proposal.preservation.license;
+        report.receipt.reviewed = result.reviewed;
+        if (report.comparison) report.comparison.proposed.reviewed = result.reviewed;
+        report.licensing.redistributionVerified = true;
+        report.licensing.evidenceUrl = proposal.preservation.evidenceUrl;
+        report.licensing.licenseUrl = proposal.preservation.licenseUrl;
+        report.licensing.attribution = Object.values(proposal.registry)[0].attribution;
+        report.recommendation = 'Registration proposal ready for human review at this checksum.';
+        report.maintainerAction = 'Review the draft PR, exact feed hash, evidence and attribution. Wait for the required validate check.';
+      }
     } catch (error) {
+      if (simple) report.simpleReview = error.message;
       report.maintainerAction = error.message;
       (report.rejectionReasons ??= []).push(error.message);
       report.recommendation = 'Registration rejected. Resolve the review requirements and rerun.';
@@ -286,11 +322,15 @@ async function analyze() {
     console.error(`External source diagnostic: ${display(reason).slice(0, 1000)}`);
   }
   await writeFile(process.env.ANALYSIS_REPORT, `${JSON.stringify(report, null, 2)}\n`);
-  if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, summary(report));
-  else console.log(summary(report));
+  const rendered = simple ? simpleReviewSummary(report) : summary(report);
+  if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, rendered);
+  else console.log(rendered);
+  if (report.simpleReview === 'Ready for review' && process.env.GITHUB_OUTPUT) {
+    await appendFile(process.env.GITHUB_OUTPUT, `receipt=${report.receipt.digest}\n`);
+  }
   if (proposal) await outputProposal(updating ? { operation: 'update', target, replacement: proposal } : proposal,
     report.subscription, report.sha256);
-  if (register && !proposal) process.exitCode = 1;
+  if ((register && !proposal) || (simple && !register && report.simpleReview !== 'Ready for review')) process.exitCode = 1;
 }
 
 async function apply() {
