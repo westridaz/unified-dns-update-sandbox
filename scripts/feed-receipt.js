@@ -9,6 +9,7 @@ const labels = new Map(Object.entries({
   credits: 'notice', 'contributions by': 'notice', contributors: 'notice',
   'evidence url': 'evidenceUrl', 'redistribution evidence': 'evidenceUrl',
 }));
+const inlineCc0Grant = 'The publisher applies CC0 1.0 to the original rules in this file and permits their copying, modification, redistribution and exact-byte archiving.';
 const urls = new Set(['homepage', 'licenseUrl', 'evidenceUrl']);
 
 export function publicMetadataUrl(value) {
@@ -33,7 +34,7 @@ export function metadataCollector() {
       }
       const field = /^https?:\/\//i.test(content) ? null : /^([a-z][a-z -]*):\s*(.*)$/i.exec(content);
       const copyright = /^(?:copyright\b|©)/i.test(content);
-      const key = copyright ? 'copyright' : field ? labels.get(field[1].toLowerCase()) : continuation
+      const key = content === inlineCc0Grant ? 'redistributionGrant' : copyright ? 'copyright' : field ? labels.get(field[1].toLowerCase()) : continuation
         ?? (first && /^[\p{L}\p{N}][^<>]{2,100}$/u.test(content) ? 'heading' : undefined);
       first = false;
       const value = copyright ? content : field ? field[2] : content;
@@ -162,4 +163,28 @@ export function reviewedReceipt(report, receipt, input, replacingId) {
     copyright: pick('copyright_notice', input.SOURCE_COPYRIGHT),
     notice: pick('additional_notice', input.SOURCE_NOTICE),
   };
+}
+
+
+// The simple path currently recognizes the sandbox's explicit, source-attached
+// CC0 declaration. The full policy and manual evidence path remain unchanged.
+export function simpleAddReview(report, receipt, priorDigest) {
+  if (report.downloadStatus !== 'downloaded') throw new Error('Source download failed. See download diagnostics.');
+  if (report.registeredSourceIds?.length) throw new Error('This source URL is already registered.');
+  if (!report.compatible) throw new Error('Unsupported or invalid DNS input for the selected subscription.');
+  const fields = ['publisher_name', 'publisher_homepage', 'attribution', 'license_url'];
+  if (receipt.unresolvedFields.length || receipt.declared.length !== 1 || receipt.declared[0] !== 'CC0-1.0'
+      || receipt.candidates.license_url?.value !== sourceLicenses['CC0-1.0'].url
+      || receipt.candidates.evidence_url?.value !== report.sourceUrl
+      || !fields.every((field) => receipt.candidates[field]?.provenance === 'publisher-declared')
+      || !report.publisherMetadata?.redistributionGrant?.includes(inlineCc0Grant)) {
+    throw new Error('Incomplete or ambiguous inline license evidence. Use Advanced Management to review and supply publisher evidence.');
+  }
+  if (priorDigest !== undefined && (!/^[a-f0-9]{64}$/.test(priorDigest) || priorDigest !== receipt.digest)) {
+    throw new Error('Source bytes or reviewed metadata changed, or the receipt is invalid. Start a new Add Source run.');
+  }
+  const input = { APPROVE_REDISTRIBUTION: 'true', ANALYSIS_RECEIPT: receipt.digest };
+  // Exercise the existing prerequisites before offering a deployment review.
+  reviewedReceipt(report, receipt, input);
+  return input;
 }
