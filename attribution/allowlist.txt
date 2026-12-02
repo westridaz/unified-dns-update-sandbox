@@ -1,0 +1,7 @@
+! Unified-DNS Allowlist source attribution
+! Homepage: https://github.com/westridaz/Unified-DNS
+!
+! Source: Allowlist (custom/allowlist.txt)
+! Attribution: Unified-DNS contributors
+! Homepage: https://github.com/westridaz/Unified-DNS
+! License: GPL-3.0-only (https://github.com/westridaz/Unified-DNS/blob/main/LICENSE)

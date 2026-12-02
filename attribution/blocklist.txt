@@ -1,0 +1,33 @@
+! Unified-DNS Blocklist source attribution
+! Homepage: https://github.com/westridaz/Unified-DNS
+!
+! Source: Blocklist (custom/blocklist.txt)
+! Attribution: Unified-DNS contributors
+! Homepage: https://github.com/westridaz/Unified-DNS
+! License: GPL-3.0-only (https://github.com/westridaz/Unified-DNS/blob/main/LICENSE)
+!
+! Source: Politie NL - Bekende malafide handelspartijen (https://politie-dns.fournine.nl/politie-adguard.txt)
+! Attribution: Politie NL - Bekende malafide handelspartijen (served by Fournine)
+! Homepage: https://politie-dns.fournine.nl/
+! License: GPL-3.0 (https://www.gnu.org/licenses/gpl-3.0.html)
+! Upstream: ! Title: Politie NL - Bekende malafide handelspartijen
+! Upstream: ! Bron: https://www.politie.nl/aangifte-of-melding-doen/bekende-malafide-handelspartijen.html
+! Upstream: ! Gegenereerd: 2026-12-02
+! Upstream: ! Unieke domeinen: 169
+!
+! Source: Unified-DNS sandbox reviewed-update fixture (https://raw.githubusercontent.com/westridaz/unified-dns-update-sandbox/deaa06b53f47c8553110e04ab88a64d21ded80f2/fixture-inputs/v1.txt)
+! Attribution: Unified-DNS maintainer, isolated reviewed-update fixture
+! Homepage: https://github.com/westridaz/unified-dns-update-sandbox
+! License: CC0-1.0 (https://creativecommons.org/publicdomain/zero/1.0/legalcode)
+! Archived license document: https://raw.githubusercontent.com/westridaz/Unified-DNS/production/sources/licenses/CC0-1.0.txt
+! License document SHA-256: a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499
+! Redistribution evidence: https://raw.githubusercontent.com/westridaz/unified-dns-update-sandbox/deaa06b53f47c8553110e04ab88a64d21ded80f2/fixture-inputs/v1.txt
+! Modifications: Unified-DNS normalizes DNS syntax (including exact-host conversion for hosts entries), validates, applies exclusions, deduplicates, sorts and combines rules. The source archive retains the unmodified input.
+! Upstream: ! Title: Unified-DNS sandbox reviewed-update fixture
+! Upstream: ! Description: Original reserved .example hostnames for isolated workflow verification.
+! Upstream: ! Publisher: Unified-DNS maintainer
+! Upstream: ! Homepage: https://github.com/westridaz/unified-dns-update-sandbox
+! Upstream: ! Attribution: Unified-DNS maintainer, isolated reviewed-update fixture
+! Upstream: ! License: CC0-1.0
+! Upstream: ! License URL: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+! Upstream: ! The publisher applies CC0 1.0 to the original rules in this file and permits their copying, modification, redistribution and exact-byte archiving.

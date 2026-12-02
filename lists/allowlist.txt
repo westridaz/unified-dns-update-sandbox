@@ -1,0 +1,11 @@
+! Title: Allowlist
+! Description: Independent AdGuard Home allowlist.
+! Homepage: https://github.com/westridaz/Unified-DNS
+! License: GPL-3.0-only (https://github.com/westridaz/Unified-DNS/blob/main/LICENSE)
+! Last updated: 2026-12-02T14:26:08.916Z
+! Rule count: 0
+! External source count: 0
+! Format: AdGuard Home DNS filtering rules
+! Detailed attribution: https://raw.githubusercontent.com/westridaz/Unified-DNS/production/attribution/allowlist.txt
+! Modified by Unified-DNS during compilation. See the compilation documentation for transformations.
+!

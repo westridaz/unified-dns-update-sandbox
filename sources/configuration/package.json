@@ -1,0 +1,32 @@
+{
+  "name": "unified-dns",
+  "version": "1.2.0",
+  "private": true,
+  "description": "DNS blocklist compilation for AdGuard Home",
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "engines": {
+    "node": "^24.0.0"
+  },
+  "scripts": {
+    "compile": "node scripts/compile.js",
+    "validate": "node scripts/validate-config.js",
+    "test": "node --test",
+    "build:production": "node scripts/build-production.js",
+    "analyze:sources": "node scripts/analyze-sources.js",
+    "analyze:trials": "node scripts/run-source-trials.js",
+    "propose:feed": "node scripts/propose-feed.js"
+  },
+  "dependencies": {
+    "@adguard/hostlist-compiler": "3.0.0"
+  },
+  "overrides": {
+    "@adguard/hostlist-compiler": {
+      "lodash": "4.18.1",
+      "ajv": "6.15.0",
+      "better-ajv-errors": {
+        "jsonpointer": "5.0.1"
+      }
+    }
+  }
+}

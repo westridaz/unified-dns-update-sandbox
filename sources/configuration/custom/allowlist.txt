@@ -1,0 +1,2 @@
+! Unified-DNS Allowlist
+! Public input. Add one domain or AdGuard Home rule per line.
